@@ -1,0 +1,52 @@
+:root {
+  --brand: #06C755;
+  --primary: #058739;
+  --primary-hover: #047A33;
+  --on-primary: #FFFFFF;
+  --blue: #3579EA;
+
+  --ink: #111111;
+  --text2: #444444;
+  --muted: #666666;
+  --light: #888888;
+  --border: #DFDFDF;
+  --border-strong: #CFCFCF;
+  --bg: #F5F5F5;
+  --card: #FFFFFF;
+  --surface: #FAFAFA;
+  --divider: #E8E8E8;
+
+  --ok-bg: #EFFBF4;
+  --ok-border: #CDEBD9;
+  --ok: #058739;
+  --warn-bg: #FEF3C7;
+  --warn-border: #F3D98B;
+  --warn: #92400E;
+  --err-bg: #FEE2E2;
+  --err-border: #F5C2C2;
+  --err: #991B1B;
+  --err-field: #FFF8F8;
+  --info-bg: #EEF4FE;
+  --info-border: #C9DCFB;
+  --info: #1E5BC6;
+
+  --font: "Anuphan", "Leelawadee UI", Tahoma, sans-serif;
+  --fs-page: 26px;
+  --fs-section: 17px;
+  --fs-control: 15px;
+  --fs-body: 14px;
+  --fs-label: 13px;
+  --fs-amount: 34px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --r-btn: 8px;
+  --r-card: 12px;
+  --r-pill: 999px;
+  --line: 0.8px solid var(--border);
+  --focus-ring: 0 0 0 3px rgba(53, 121, 234, .15);
+  --speed: 150ms;
+}
