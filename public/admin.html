@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>จัดการระบบ · Mulberry Order</title>
+  <link rel="stylesheet" href="/design-system/tokens.css">
+  <link rel="stylesheet" href="/design-system/style.css">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+    </span>
+    <span class="app-name"><b>จัดการระบบใบหม่อน</b><small>Mulberry Order · ผู้ดูแลระบบ</small></span>
+    <span class="spacer"></span>
+    <span class="user-chip hidden" id="admin-chip"></span>
+    <button class="btn btn-sm hidden" id="admin-logout" type="button">ออกจากระบบ</button>
+  </header>
+
+  <main class="page">
+    <div>
+      <h1 class="page-title">จัดการคำสั่งซื้อ</h1>
+      <p class="muted">หน้าสำหรับผู้ดูแลระบบเท่านั้น</p>
+    </div>
+    <div class="msg msg-err hidden" id="admin-error" role="alert" aria-live="assertive"></div>
+    <div class="msg msg-ok hidden" id="admin-success" role="status" aria-live="polite"></div>
+    <div class="card hidden" id="local-mode-warning" role="note">
+      <strong>โหมดทดลองในเบราว์เซอร์เครื่องนี้</strong>
+      <p class="muted">ข้อมูลและบัญชีผู้ดูแลเก็บในเบราว์เซอร์นี้เท่านั้น ไม่ใช่ระบบล็อกอินที่ปลอดภัยสำหรับใช้งานออนไลน์</p>
+    </div>
+
+    <form class="card hidden auth-form" id="admin-setup" novalidate>
+      <h2 class="section-title">ตั้งค่าผู้ดูแลระบบครั้งแรก</h2>
+      <p class="muted" id="admin-setup-help">ตั้งบัญชีผู้ดูแลระบบครั้งแรก</p>
+      <div class="field">
+        <label for="admin-setup-token">Setup token</label>
+        <input id="admin-setup-token" type="password" autocomplete="off" maxlength="256" required>
+      </div>
+      <div class="field">
+        <label for="admin-setup-username">ชื่อผู้ใช้</label>
+        <input id="admin-setup-username" autocomplete="username" minlength="3" maxlength="64" required>
+      </div>
+      <div class="field">
+        <label for="admin-setup-password">รหัสผ่าน</label>
+        <input id="admin-setup-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <span class="muted">อย่างน้อย 12 ตัวอักษร และมีทั้งตัวอักษรกับตัวเลข</span>
+      </div>
+      <div class="field">
+        <label for="admin-setup-confirm">ยืนยันรหัสผ่าน</label>
+        <input id="admin-setup-confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+      </div>
+      <button class="btn-primary" type="submit">สร้างบัญชีผู้ดูแล</button>
+    </form>
+
+    <form class="card hidden auth-form" id="admin-login" novalidate>
+      <h2 class="section-title">เข้าสู่ระบบผู้ดูแล</h2>
+      <div class="field">
+        <label for="admin-login-username">ชื่อผู้ใช้</label>
+        <input id="admin-login-username" autocomplete="username" maxlength="64" required>
+      </div>
+      <div class="field">
+        <label for="admin-login-password">รหัสผ่าน</label>
+        <input id="admin-login-password" type="password" autocomplete="current-password" maxlength="128" required>
+      </div>
+      <button class="btn-primary" type="submit">เข้าสู่ระบบ</button>
+    </form>
+
+    <section class="hidden" id="admin-app">
+      <nav class="menu" aria-label="เมนูผู้ดูแล" role="tablist">
+        <button class="menu-tab active" id="admin-tab-orders" type="button" role="tab" aria-selected="true" aria-controls="admin-panel-orders">คำสั่งซื้อ</button>
+        <button class="menu-tab" id="admin-tab-inventory" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-inventory">ราคาและสต็อก</button>
+      </nav>
+      <section class="tab-panel" id="admin-panel-orders" role="tabpanel" aria-labelledby="admin-tab-orders">
+        <div class="card">
+          <h2 class="section-title">รายการคำสั่งซื้อ</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>เบอร์โทร</th><th>สินค้า</th><th class="num">จำนวน</th><th>วันที่รับ</th><th class="num">ราคา/กก.</th><th class="num">ยอดรวม</th><th>สถานะ</th></tr></thead>
+              <tbody id="admin-orders"></tbody>
+            </table>
+          </div>
+          <p class="empty-state hidden" id="admin-orders-empty">ยังไม่มีคำสั่งซื้อ</p>
+        </div>
+      </section>
+      <section class="tab-panel hidden" id="admin-panel-inventory" role="tabpanel" aria-labelledby="admin-tab-inventory" hidden>
+        <form class="card" id="admin-prices" novalidate>
+          <h2 class="section-title">กำหนดราคาต่อกิโลกรัม</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="price-young">ใบหม่อนอ่อน (บาท/กก.)</label>
+              <input id="price-young" type="number" min="0.01" step="0.01" required>
+            </div>
+            <div class="field">
+              <label for="price-old">ใบหม่อนแก่ (บาท/กก.)</label>
+              <input id="price-old" type="number" min="0.01" step="0.01" required>
+            </div>
+          </div>
+          <p class="muted">ราคานี้ใช้คำนวณคำสั่งซื้อฝั่งร้านเท่านั้น ลูกค้าจะไม่เห็นหรือแก้ราคาได้</p>
+          <button class="btn-primary" type="submit">บันทึกราคา</button>
+        </form>
+
+        <div class="card">
+          <h2 class="section-title">สต็อกปัจจุบัน</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>สินค้า</th><th class="num">คงเหลือ (กก.)</th></tr></thead>
+              <tbody id="admin-stock"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <form class="card" id="admin-stock-form" novalidate>
+          <h2 class="section-title">ปรับสต็อก</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="stock-product">สินค้า</label>
+              <select id="stock-product"><option value="อ่อน">ใบหม่อนอ่อน</option><option value="แก่">ใบหม่อนแก่</option></select>
+            </div>
+            <div class="field">
+              <label for="stock-action">รายการ</label>
+              <select id="stock-action"><option value="รับเข้า">รับเข้า</option><option value="ตัดออก">ตัดออก</option></select>
+            </div>
+            <div class="field">
+              <label for="stock-amount">จำนวน (กก.)</label>
+              <input id="stock-amount" type="number" min="0.01" step="any" required>
+            </div>
+            <div class="field">
+              <label for="stock-reason">เหตุผล</label>
+              <input id="stock-reason" maxlength="120" required>
+            </div>
+          </div>
+          <button class="btn-primary" type="submit">บันทึกการปรับสต็อก</button>
+        </form>
+
+        <div class="card">
+          <h2 class="section-title">ประวัติการปรับสต็อก</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>วันเวลา</th><th>สินค้า</th><th>รายการ</th><th class="num">จำนวน</th><th class="num">คงเหลือ</th><th>เหตุผล</th></tr></thead>
+              <tbody id="admin-stock-log"></tbody>
+            </table>
+          </div>
+          <p class="empty-state hidden" id="admin-stock-log-empty">ยังไม่มีประวัติการปรับสต็อก</p>
+        </div>
+      </section>
+    </section>
+    <footer><a href="/">กลับหน้าสั่งซื้อ</a></footer>
+  </main>
+  <script src="/local-mode.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

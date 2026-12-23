@@ -1,0 +1,15 @@
+.auth-form { gap: var(--space-3); }
+.auth-form h3 { margin-top: var(--space-1); }
+#customer-app, #admin-app { display: flex; flex-direction: column; gap: var(--space-3); }
+#admin-app .menu { border: var(--line); border-radius: var(--r-card); }
+.auth-switch .active { background: var(--ok-bg); border-color: var(--ok-border); color: var(--primary); }
+footer { padding: var(--space-2) 0; color: var(--muted); font-size: var(--fs-label); }
+footer a { color: var(--muted); }
+.status-label { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.status-label svg { width: 15px; height: 15px; flex: none; }
+.consent-row { display: flex; align-items: flex-start; gap: var(--space-2); color: var(--text2); }
+.consent-row input { flex: none; margin-top: 5px; accent-color: var(--primary); }
+@media (max-width: 640px) {
+  #admin-app .menu { padding: var(--space-2); }
+  #admin-app .menu-tab { flex: 1; }
+}

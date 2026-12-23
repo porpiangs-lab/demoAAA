@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>สั่งซื้อใบหม่อน · Mulberry Order</title>
+  <link rel="stylesheet" href="/design-system/tokens.css">
+  <link rel="stylesheet" href="/design-system/style.css">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+    </span>
+    <span class="app-name"><b>สั่งซื้อใบหม่อน</b><small>Mulberry Order</small></span>
+    <span class="spacer"></span>
+    <span class="user-chip hidden" id="customer-chip"></span>
+    <button class="btn btn-sm hidden" id="customer-logout" type="button">ออกจากระบบ</button>
+  </header>
+
+  <main class="page">
+    <div>
+      <h1 class="page-title">คำสั่งซื้อใบหม่อน</h1>
+      <p class="muted">เลือกชนิดและจำนวนที่ต้องการ แล้วระบุวันที่รับสินค้า</p>
+    </div>
+    <div class="msg msg-err hidden" id="customer-error" role="alert" aria-live="assertive"></div>
+    <div class="msg msg-ok hidden" id="customer-success" role="status" aria-live="polite"></div>
+    <div class="card hidden" id="local-mode-warning" role="note">
+      <strong>โหมดทดลองในเบราว์เซอร์เครื่องนี้</strong>
+      <p class="muted">ข้อมูลบันทึกไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ซิงก์ไปเครื่องอื่น และไม่ควรใช้เก็บข้อมูลจริงหรือรหัสผ่านสำคัญ</p>
+    </div>
+
+    <section class="card" id="customer-auth">
+      <h2 class="section-title">เข้าสู่ระบบหรือสมัครสมาชิก</h2>
+      <div class="actions">
+        <button class="btn active" id="show-login" type="button" aria-pressed="true">เข้าสู่ระบบ</button>
+        <button class="btn" id="show-register" type="button" aria-pressed="false">สมัครสมาชิก</button>
+      </div>
+      <form class="card auth-form" id="customer-login" novalidate>
+        <div class="field">
+          <label for="login-phone">เบอร์โทรศัพท์</label>
+          <input id="login-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required>
+        </div>
+        <div class="field">
+          <label for="login-password">รหัสผ่าน</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        </div>
+        <button class="btn-primary" type="submit">เข้าสู่ระบบ</button>
+      </form>
+
+      <form class="card auth-form hidden" id="customer-register" novalidate>
+        <h3 class="section-title">ลงทะเบียนลูกค้า</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="register-first-name">ชื่อ</label>
+            <input id="register-first-name" name="firstName" autocomplete="given-name" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="register-last-name">นามสกุล</label>
+            <input id="register-last-name" name="lastName" autocomplete="family-name" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="register-phone">เบอร์โทรศัพท์</label>
+            <input id="register-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" required>
+          </div>
+          <div class="field">
+            <label for="register-password">ตั้งรหัสผ่าน</label>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+            <span class="muted">อย่างน้อย 12 ตัวอักษร และมีทั้งตัวอักษรกับตัวเลข</span>
+          </div>
+          <div class="field">
+            <label for="register-confirm">ยืนยันรหัสผ่าน</label>
+            <input id="register-confirm" name="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+          </div>
+        </div>
+        <label class="consent-row">
+          <input id="register-consent" type="checkbox" required>
+          <span>ยินยอมให้ใช้ชื่อและเบอร์โทรเพื่อจัดการคำสั่งซื้อและติดต่อกลับ</span>
+        </label>
+        <button class="btn-primary" type="submit">ลงทะเบียนและดำเนินการต่อ</button>
+      </form>
+    </section>
+
+    <section class="hidden" id="customer-app">
+      <form class="card" id="customer-order" novalidate>
+        <h2 class="section-title">ข้อมูลคำสั่งซื้อ</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="order-first-name">ชื่อ</label>
+            <input id="order-first-name" name="firstName" autocomplete="given-name" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="order-last-name">นามสกุล</label>
+            <input id="order-last-name" name="lastName" autocomplete="family-name" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="order-phone">เบอร์โทรศัพท์</label>
+            <input id="order-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" required>
+          </div>
+          <div class="field">
+            <label for="order-product">ต้องการสินค้า</label>
+            <select id="order-product" name="productType" required>
+              <option value="อ่อน">ใบหม่อนอ่อน</option>
+              <option value="แก่">ใบหม่อนแก่</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="order-quantity">จำนวน (กก.)</label>
+            <input id="order-quantity" name="quantity" type="number" min="0.01" step="any" inputmode="decimal" required>
+          </div>
+          <div class="field">
+            <label for="order-date">วันที่ต้องการรับ</label>
+            <input id="order-date" name="requestedDate" type="date" required>
+          </div>
+        </div>
+        <p class="muted">ร้านจะตรวจสอบคำสั่งซื้อและยืนยันกลับ ลูกค้าจะไม่เห็นราคาและจำนวนสต็อกในหน้านี้</p>
+        <button class="btn-primary" type="submit">ส่งคำสั่งซื้อ</button>
+      </form>
+
+      <div class="card">
+        <h2 class="section-title">คำสั่งซื้อของฉัน</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>เลขที่</th><th>สินค้า</th><th class="num">จำนวน (กก.)</th><th>วันที่รับ</th><th>สถานะ</th></tr></thead>
+            <tbody id="customer-orders"></tbody>
+          </table>
+        </div>
+        <p class="empty-state hidden" id="customer-orders-empty">ยังไม่มีคำสั่งซื้อ</p>
+      </div>
+    </section>
+
+    <footer><a href="/admin">สำหรับผู้ดูแลระบบ</a></footer>
+  </main>
+  <script src="/local-mode.js"></script>
+  <script src="/customer.js"></script>
+</body>
+</html>
