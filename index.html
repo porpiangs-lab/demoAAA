@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+  <title>ระบบรับคำสั่งซื้อใบหม่อน · Mulberry Order</title>
+  <link rel="stylesheet" href="design-system/tokens.css">
+  <link rel="stylesheet" href="design-system/style.css">
+</head>
+<body class="is-locked">
+  <section class="auth-screen" id="auth-screen" aria-label="การยืนยันตัวตน">
+    <div class="auth-box">
+      <div class="auth-brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </span>
+        <span class="app-name"><b>ระบบรับคำสั่งซื้อใบหม่อน</b><small>เข้าสู่ระบบผู้ดูแล</small></span>
+      </div>
+      <div class="msg msg-info hidden" id="auth-message" role="status" aria-live="polite"></div>
+      <form class="card hidden" id="setup-form" novalidate>
+        <h1 class="page-title" id="auth-title">ตั้งค่าผู้ดูแลระบบ</h1>
+        <p class="muted">สร้างบัญชีผู้ดูแลหนึ่งบัญชีเพื่อเริ่มใช้งาน</p>
+        <div class="field" id="setup-username-field">
+          <label for="setup-username">ชื่อผู้ใช้</label>
+          <input id="setup-username" name="username" type="text" autocomplete="username" maxlength="64" required>
+        </div>
+        <div class="field">
+          <label for="setup-password">รหัสผ่าน</label>
+          <input id="setup-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+          <span class="muted">อย่างน้อย 12 ตัวอักษร และมีทั้งตัวอักษรกับตัวเลข</span>
+        </div>
+        <div class="field">
+          <label for="setup-confirm">ยืนยันรหัสผ่าน</label>
+          <input id="setup-confirm" name="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        </div>
+        <button class="btn-primary" type="submit">สร้างบัญชีผู้ดูแลระบบ</button>
+      </form>
+      <form class="card hidden" id="login-form" novalidate>
+        <h1 class="page-title">เข้าสู่ระบบ</h1>
+        <p class="muted">กรุณายืนยันตัวตนเพื่อเปิดข้อมูลในเครื่องนี้</p>
+        <div class="field">
+          <label for="login-username">ชื่อผู้ใช้</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" maxlength="64" required>
+        </div>
+        <div class="field">
+          <label for="login-password">รหัสผ่าน</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        </div>
+        <button class="btn-primary" type="submit">เข้าสู่ระบบ</button>
+      </form>
+      <div class="card hidden" id="browser-notice">
+        <h1 class="page-title">ต้องใช้แอป Electron</h1>
+        <p>ระบบล็อกอินและฐานข้อมูล SQLite ใช้ได้ในแอป Electron เท่านั้น การเปิดเว็บหรือไฟล์ HTML โดยตรงไม่มีระบบยืนยันตัวตน จึงปิดหน้าข้อมูลไว้เพื่อความปลอดภัย</p>
+      </div>
+    </div>
+  </section>
+
+  <header class="topbar">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+    </span>
+    <span class="app-name"><b>ระบบรับคำสั่งซื้อใบหม่อน</b><small>Mulberry Order · ทำงานในเครื่อง</small></span>
+    <span class="spacer"></span>
+    <span class="user-chip">ฐานข้อมูล SQLite ในเครื่อง</span>
+    <button class="btn btn-sm" id="logout-btn" type="button" aria-label="ออกจากระบบ" title="ออกจากระบบ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
+      <span class="btn-label">ออกจากระบบ</span>
+    </button>
+  </header>
+
+  <nav class="menu" aria-label="เมนูหลัก" role="tablist">
+    <button class="menu-tab active" id="tab-new" type="button" role="tab" aria-selected="true" aria-controls="panel-new">รับคำสั่งซื้อ</button>
+    <button class="menu-tab" id="tab-orders" type="button" role="tab" aria-selected="false" aria-controls="panel-orders">รายการคำสั่งซื้อ</button>
+    <button class="menu-tab" id="tab-stock" type="button" role="tab" aria-selected="false" aria-controls="panel-stock">สต็อก</button>
+  </nav>
+
+  <main class="page">
+    <section class="tab-panel" id="panel-new" role="tabpanel" aria-labelledby="tab-new">
+      <div>
+        <h1 class="page-title">รับคำสั่งซื้อ</h1>
+        <p class="muted">บันทึกคำสั่งซื้อและคำนวณยอดมัดจำ 50% อัตโนมัติ</p>
+      </div>
+      <form class="card" id="order-form" novalidate>
+        <h2 class="section-title">ข้อมูลคำสั่งซื้อ</h2>
+        <div class="form-grid">
+          <div class="field" id="field-customer">
+            <label for="customer">ชื่อลูกค้า</label>
+            <input id="customer" name="customer" type="text" placeholder="เช่น ลูกค้า ก" autocomplete="off" required>
+            <span class="field-error hidden" id="customer-error">กรุณากรอกชื่อลูกค้า</span>
+          </div>
+          <div class="field">
+            <label for="phone">เบอร์โทร</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel" placeholder="0X-XXXX-XXXX" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="channel">ช่องทาง</label>
+            <select id="channel" name="channel">
+              <option value="โทรสั่ง">โทรสั่ง</option>
+              <option value="ออนไลน์">ออนไลน์</option>
+              <option value="หน้าร้าน">หน้าร้าน</option>
+              <option value="สั่งล่วงหน้า">สั่งล่วงหน้า</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="label" id="leaf-label">ชนิดใบ</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="leaf-label">
+              <input type="radio" name="leafType" id="leaf-young" value="อ่อน" checked>
+              <label for="leaf-young">ใบอ่อน</label>
+              <input type="radio" name="leafType" id="leaf-old" value="แก่">
+              <label for="leaf-old">ใบแก่</label>
+            </div>
+          </div>
+          <div class="field" id="field-quantity">
+            <label for="quantity">จำนวน (กก.)</label>
+            <input id="quantity" name="quantity" type="number" inputmode="decimal" min="0.01" step="any" value="10" required>
+            <span class="field-error hidden" id="quantity-error">จำนวนต้องมากกว่า 0</span>
+          </div>
+          <div class="field" id="field-price">
+            <label for="unit-price">ราคา/กก. (บาท)</label>
+            <input id="unit-price" name="unitPrice" type="number" inputmode="decimal" min="0.01" step="any" value="50" required>
+            <span class="field-error hidden" id="price-error">ราคาต้องมากกว่า 0</span>
+          </div>
+          <div class="field">
+            <label for="need-date">วันที่ต้องการ</label>
+            <input id="need-date" name="needDate" type="date">
+          </div>
+          <div class="field">
+            <label for="delivery">การจัดส่ง</label>
+            <select id="delivery" name="delivery">
+              <option value="รับเอง">รับเอง</option>
+              <option value="จัดส่ง">จัดส่ง</option>
+            </select>
+          </div>
+        </div>
+        <div class="msg msg-info" id="order-stock-message" role="status" aria-live="polite"></div>
+        <div class="amounts" aria-label="สรุปยอดคำสั่งซื้อ">
+          <div class="amount"><span class="amount-label">ยอดคำสั่งซื้อ</span><b class="amount-value" id="total-value">฿0.00</b></div>
+          <div class="amount"><span class="amount-label">มัดจำ 50%</span><b class="amount-value" id="deposit-value">฿0.00</b></div>
+          <div class="amount"><span class="amount-label">ยอดคงเหลือ</span><b class="amount-value" id="balance-value">฿0.00</b></div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" id="save-order" type="submit">บันทึกคำสั่งซื้อ</button>
+          <button class="btn" type="reset">ล้างค่า</button>
+        </div>
+        <div class="msg msg-info hidden" id="order-message" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="tab-panel hidden" id="panel-orders" role="tabpanel" aria-labelledby="tab-orders" hidden>
+      <div>
+        <h1 class="page-title">รายการคำสั่งซื้อ</h1>
+        <p class="muted">ตรวจสอบยอดและบันทึกรับมัดจำหรือยอดคงเหลือ</p>
+      </div>
+      <div class="card">
+        <div class="section-heading">
+          <h2 class="section-title">คำสั่งซื้อทั้งหมด</h2>
+          <label class="search-field" for="order-search">
+            <span class="label">ค้นหา</span>
+            <input id="order-search" type="search" placeholder="เลขที่หรือชื่อลูกค้า">
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>ชนิดใบ</th><th class="num">จำนวน</th><th class="num">ยอดรวม</th><th class="num">ชำระแล้ว</th><th>สถานะ</th><th>ดำเนินการ</th></tr></thead>
+            <tbody id="order-rows"></tbody>
+          </table>
+        </div>
+        <p class="empty-state hidden" id="orders-empty">ยังไม่มีคำสั่งซื้อ</p>
+      </div>
+    </section>
+
+    <section class="tab-panel hidden" id="panel-stock" role="tabpanel" aria-labelledby="tab-stock" hidden>
+      <div>
+        <h1 class="page-title">สต็อกใบหม่อน</h1>
+        <p class="muted">ปรับยอดรับเข้า/ตัดออก พร้อมบันทึกเหตุผลและประวัติ</p>
+      </div>
+      <div class="stock-layout">
+        <div class="card">
+          <h2 class="section-title">คงเหลือปัจจุบัน</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>ชนิดใบ</th><th class="num">คงเหลือ (กก.)</th></tr></thead>
+              <tbody id="stock-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <form class="card" id="stock-form" novalidate>
+          <h2 class="section-title">ปรับสต็อก</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="stock-leaf">ชนิดใบ</label>
+              <select id="stock-leaf" name="leafType"><option value="อ่อน">ใบอ่อน</option><option value="แก่">ใบแก่</option></select>
+            </div>
+            <div class="field">
+              <span class="label" id="stock-action-label">รายการ</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="stock-action-label">
+                <input type="radio" name="action" id="stock-in" value="รับเข้า" checked>
+                <label for="stock-in">รับเข้า</label>
+                <input type="radio" name="action" id="stock-out" value="ตัดออก">
+                <label for="stock-out">ตัดออก</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="stock-quantity">จำนวน (กก.)</label>
+              <input id="stock-quantity" name="quantity" type="number" min="0.01" step="any" required>
+            </div>
+            <div class="field">
+              <label for="stock-reason">เหตุผล</label>
+              <input id="stock-reason" name="reason" type="text" placeholder="เช่น รับผลผลิตประจำวัน" required>
+            </div>
+          </div>
+          <div class="msg msg-info" id="stock-current" role="status"></div>
+          <div class="actions">
+            <button class="btn-primary" type="submit">บันทึกการปรับสต็อก</button>
+            <button class="btn" type="reset">ล้างค่า</button>
+          </div>
+          <div class="msg msg-info hidden" id="stock-message" role="status" aria-live="polite"></div>
+        </form>
+        <div class="card stock-history">
+          <h2 class="section-title">ประวัติการปรับสต็อก</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>วันเวลา</th><th>ชนิดใบ</th><th>รายการ</th><th class="num">จำนวน</th><th class="num">คงเหลือ</th><th>เหตุผล</th></tr></thead>
+              <tbody id="stock-log-rows"></tbody>
+            </table>
+          </div>
+          <p class="empty-state hidden" id="stock-log-empty">ยังไม่มีประวัติการปรับสต็อก</p>
+        </div>
+      </div>
+    </section>
+    <div class="msg msg-err hidden" id="app-error" role="alert" aria-live="assertive"></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

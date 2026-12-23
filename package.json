@@ -1,0 +1,46 @@
+{
+  "name": "demoaaa-mulberry-order",
+  "version": "1.0.0",
+  "description": "Standalone mulberry order management app with SQLite",
+  "main": "main.cjs",
+  "private": true,
+  "engines": {
+    "node": ">=20.6.0 <23"
+  },
+  "scripts": {
+    "start": "electron .",
+    "start:web": "node --env-file=.env server.cjs",
+    "dist:win": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "cookie-session": "^2.1.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.1",
+    "helmet": "^8.1.0",
+    "sql.js": "^1.13.0"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "local.demoaaa.mulberryorder",
+    "productName": "Mulberry Order",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/sql.js/dist/sql-wasm.wasm"
+    ],
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "index.html",
+      "app.js",
+      "design-system/**/*",
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": "portable"
+    }
+  }
+}

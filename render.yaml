@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: demoaaa-mulberry-order
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    buildCommand: npm install --omit=dev
+    startCommand: node server.cjs
+    healthCheckPath: /api/session
+    disk:
+      name: mulberry-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_SETUP_TOKEN
+        generateValue: true
